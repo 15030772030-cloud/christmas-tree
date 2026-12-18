@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: radial-gradient(
+        circle at center,
+        #102c50,
+        #020817 75%
+    );
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    display: block;
+}
+
+.message {
+    position: fixed;
+    top: 7%;
+    width: 100%;
+    text-align: center;
+    color: #e8faff;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.message h1 {
+    font-size: clamp(30px, 7vw, 58px);
+    letter-spacing: 4px;
+    text-shadow:
+        0 0 10px #8beaff,
+        0 0 30px #28aaff,
+        0 0 50px #ffffff;
+}
+
+.message p {
+    margin-top: 12px;
+    font-size: 17px;
+    color: #c5edff;
+}
+
+.music {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 12px 24px;
+    border: 1px solid #b8edff;
+    border-radius: 30px;
+    color: white;
+    background: rgba(30, 100, 160, 0.35);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    font-size: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="message">
+    <h1>Merry Christmas</h1>
+    <p>❄️ May your dreams come true ❤️</p>
+</div>
+
+<button class="music" id="musicBtn">
+    🎵 Play Christmas Music
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+// =========================
+// 1. 创建 3D 场景
+// =========================
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x020817);
+
+scene.fog = new THREE.FogExp2(0x020817, 0.025);
+
+const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+camera.position.set(0, 3, 13);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+document.body.appendChild(renderer.domElement);
+
+
+// =========================
+// 2. 灯光
+// =========================
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+const light1 = new THREE.PointLight(
+    0x55ccff, 3, 30
+);
+
+light1.position.set(5, 8, 5);
+scene.add(light1);
+
+const light2 = new THREE.PointLight(
+    0xffffff, 2, 30
+);
+
+light2.position.set(-5, 2, 5);
+scene.add(light2);
+
+
+// =========================
+// 3. 创建圣诞树
+// =========================
+
+const tree = new THREE.Group();
+
+scene.add(tree);
+
+const treeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x49b9c9,
+    roughness: 0.25,
+    metalness: 0.6,
+    transparent: true,
+    opacity: 0.85
+});
+
+for (let i = 0; i < 3; i++) {
+
+    const geometry = new THREE.ConeGeometry(
+        2.7 - i * 0.55,
+        3.2,
+        8
+    );
+
+    const cone = new THREE.Mesh(
+        geometry,
+        treeMaterial
+    );
+
+    cone.position.y = 1.3 + i * 1.8;
+
+    tree.add(cone);
+}
+
+
+// =========================
+// 4. 圣诞树树干
+// =========================
+
+const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.45, 1.5, 8),
+    new THREE.MeshStandardMaterial({
+        color: 0x78533a,
+        roughness: 0.9
+    })
+);
+
+trunk.position.y = -0.9;
+tree.add(trunk);
+
+
+// =========================
+// 5. 创建彩色圣诞灯
+// =========================
+
+const ornaments = [];
+
+const colors = [
+    0xffffff,
+    0x55ddff,
+    0x8b7cff,
+    0xffd700,
+    0xff88cc
+];
+
+for (let i = 0; i < 180; i++) {
+
+    const y = Math.random() * 7.5;
+
+    const radius = 2.6 * (1 - y / 9);
+
+    const angle = i * 2.399;
+
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+
+    const ball = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 12, 12),
+        new THREE.MeshStandardMaterial({
+            color: colors[i % colors.length],
+            emissive: colors[i % colors.length],
+            emissiveIntensity: 1.5,
+            metalness: 0.5,
+            roughness: 0.2
+        })
+    );
+
+    ball.position.set(x, y, z);
+
+    tree.add(ball);
+
+    ornaments.push(ball);
+}
+
+
+
+ // =========================
+ // 6. 动态发光五角星
+ // =========================
+
+const starGroup = new THREE.Group();
+tree.add(starGroup);
+
+starGroup.position.y = 8.1;
+
+// 创建五角星形状
+const starShape = new THREE.Shape();
+
+for (let i = 0; i < 10; i++) {
+    const angle = Math.PI / 2 + i * Math.PI / 5;
+    const radius = i % 2 === 0 ? 0.75 : 0.32;
+
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+
+    if (i === 0) {
+        starShape.moveTo(x, y);
+    } else {
+        starShape.lineTo(x, y);
+    }
+}
+
+starShape.closePath();
+
+const starGeometry = new THREE.ExtrudeGeometry(
+    starShape,
+    {
+        depth: 0.18,
+        bevelEnabled: true,
+        bevelThickness: 0.08,
+        bevelSize: 0.06,
+        bevelSegments: 3
+    }
+);
+
+const starMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffe58a,
+    emissive: 0xffc52e,
+    emissiveIntensity: 2.5,
+    metalness: 0.8,
+    roughness: 0.15
+});
+
+const star = new THREE.Mesh(
+    starGeometry,
+    starMaterial
+);
+
+starGroup.add(star);
+
+// 星星周围的光环
+const haloGeometry = new THREE.TorusGeometry(
+    1.05, 0.025, 8, 80
+);
+
+const haloMaterial = new THREE.MeshBasicMaterial({
+    color: 0x9cecff,
+    transparent: true,
+    opacity: 0.8
+});
+
+const halo = new THREE.Mesh(
+    haloGeometry,
+    haloMaterial
+);
+
+halo.rotation.x = Math.PI / 2;
+starGroup.add(halo);
+
+// 星星发光
+const starLight = new THREE.PointLight(
+    0xffd76a,
+    4,
+    8
+);
+
+starLight.position.set(0, 0, 1);
+starGroup.add(starLight);
+
+// 周围闪烁的粒子
+const sparkleCount = 100;
+const sparkleGeometry = new THREE.BufferGeometry();
+const sparklePositions = [];
+
+for (let i = 0; i < sparkleCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 0.9 + Math.random() * 0.9;
+
+    sparklePositions.push(
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius,
+        (Math.random() - 0.5) * 0.5
+    );
+}
+
+sparkleGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+        sparklePositions,
+        3
+    )
+);
+
+const sparkleMaterial = new THREE.PointsMaterial({
+    color: 0xfff4b0,
+    size: 0.055,
+    transparent: true,
+    opacity: 0.9
+});
+
+const sparkles = new THREE.Points(
+    sparkleGeometry,
+    sparkleMaterial
+);
+
+starGroup.add(sparkles);
+
+
+
+// =========================
+// 7. 创建飘落雪花
+// =========================
+
+const snowCount = 1000;
+
+const snowGeometry = new THREE.BufferGeometry();
+
+const snowPositions = [];
+
+for (let i = 0; i < snowCount; i++) {
+
+    snowPositions.push(
+        (Math.random() - 0.5) * 25,
+        Math.random() * 18 - 5,
+        (Math.random() - 0.5) * 20
+    );
+
+}
+
+snowGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(
+        snowPositions,
+        3
+    )
+);
+
+const snowMaterial = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.055,
+    transparent: true,
+    opacity: 0.85
+});
+
+const snow = new THREE.Points(
+    snowGeometry,
+    snowMaterial
+);
+
+scene.add(snow);
+
+
+// =========================
+// 8. 地面
+// =========================
+
+const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(5, 64),
+    new THREE.MeshStandardMaterial({
+        color: 0x102e4a,
+        metalness: 0.6,
+        roughness: 0.3
+    })
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -1.7;
+
+scene.add(ground);
+
+
+// =========================
+// 9. 动画
+// =========================
+
+const clock = new THREE.Clock();
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const time = clock.getElapsedTime();
+
+    // 圣诞树缓慢旋转
+    tree.rotation.y = time * 0.35;
+
+    // 星星旋转
+    star.rotation.y += 0.025;
+    star.rotation.z = Math.sin(time) * 0.15;
+
+    // 灯光闪烁
+    ornaments.forEach((ball, i) => {
+
+        ball.material.emissiveIntensity =
+            0.7 + Math.abs(Math.sin(time * 3 + i)) * 2;
+
+    });
+
+    // 雪花下落
+    const positions = snow.geometry.attributes.position.array;
+
+    for (let i = 0; i < snowCount; i++) {
+
+        positions[i * 3 + 1] -= 0.035;
+
+        positions[i * 3] +=
+            Math.sin(time + i) * 0.003;
+
+        if (positions[i * 3 + 1] < -5) {
+            positions[i * 3 + 1] = 13;
+        }
+
+    }
+
+    snow.geometry.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+
+// =========================
+// 10. 背景音乐
+// =========================
+
+let audioContext;
+let musicPlaying = false;
+
+document.getElementById("musicBtn").onclick = function() {
+
+    if (musicPlaying) {
+        audioContext.suspend();
+        musicPlaying = false;
+        this.textContent = "🎵 Play Christmas Music";
+        return;
+    }
+
+    if (!audioContext) {
+
+        audioContext = new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+        // 简单原创铃声音阶
+        const notes = [
+            523.25, 659.25, 783.99,
+            1046.5, 783.99, 659.25,
+            587.33, 698.46, 880,
+            1046.5
+        ];
+
+        function playNotes() {
+
+            if (!musicPlaying) return;
+
+            notes.forEach((frequency, i) => {
+
+                const oscillator =
+                    audioContext.createOscillator();
+
+                const gain =
+                    audioContext.createGain();
+
+                oscillator.type = "sine";
+
+                oscillator.frequency.value = frequency;
+
+                oscillator.connect(gain);
+                gain.connect(audioContext.destination);
+
+                const start =
+                    audioContext.currentTime + i * 0.35;
+
+                gain.gain.setValueAtTime(0, start);
+
+                gain.gain.linearRampToValueAtTime(
+                    0.12, start + 0.03
+                );
+
+                gain.gain.exponentialRampToValueAtTime(
+                    0.001, start + 0.5
+                );
+
+                oscillator.start(start);
+                oscillator.stop(start + 0.55);
+
+            });
+
+            setTimeout(playNotes, notes.length * 350);
+        }
+
+        audioContext.resume().then(() => {
+            playNotes();
+        });
+
+    } else {
+
+        audioContext.resume().then(() => {
+            playNotes();
+        });
+
+    }
+
+    musicPlaying = true;
+
+    this.textContent = "🔊 Music Playing";
+};
+
+
+// =========================
+// 11. 手机和电脑适配
+// =========================
+
+window.addEventListener("resize", () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+</script>
+
+</body>
+</html>
